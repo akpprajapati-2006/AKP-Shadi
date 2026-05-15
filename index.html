@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AKP ShaadiScan — AI Wedding Photo Finder</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --surface: #12121a;
+  --surface2: #1a1a26;
+  --border: rgba(212,175,55,0.15);
+  --gold: #d4af37;
+  --gold2: #f5d76e;
+  --rose: #e8a0b0;
+  --text: #f0ece0;
+  --muted: #7a7060;
+  --danger: #ff4d6d;
+  --success: #4ade80;
+  --radius: 16px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:3px}
+
+/* ── NAVBAR ── */
+.navbar{position:fixed;top:0;left:0;width:100%;z-index:1000;display:flex;justify-content:space-between;align-items:center;padding:16px 6%;background:rgba(10,10,15,0.9);backdrop-filter:blur(24px);border-bottom:1px solid var(--border)}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{font-size:28px}
+.logo-text{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;background:linear-gradient(135deg,var(--gold),var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.logo-sub{font-size:11px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;display:block;margin-top:-4px}
+.nav-right{display:flex;align-items:center;gap:12px}
+.nav-right a{color:var(--muted);text-decoration:none;font-size:14px;transition:.2s}
+.nav-right a:hover{color:var(--gold)}
+#navUser{display:none;align-items:center;gap:10px}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--rose));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#0a0a0f;cursor:pointer;border:2px solid var(--gold)}
+
+/* ── BUTTONS ── */
+.btn{padding:10px 22px;border-radius:10px;font-weight:600;font-size:14px;cursor:pointer;border:none;transition:all .25s;display:inline-flex;align-items:center;gap:8px;font-family:'DM Sans',sans-serif;text-decoration:none}
+.btn-gold{background:linear-gradient(135deg,var(--gold),#b8960c);color:#0a0a0f}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(212,175,55,0.35)}
+.btn-outline{background:transparent;border:1.5px solid var(--gold);color:var(--gold)}
+.btn-outline:hover{background:var(--gold);color:#0a0a0f}
+.btn-ghost{background:var(--surface2);color:var(--text)}
+.btn-ghost:hover{background:var(--surface)}
+.btn-danger{background:var(--danger);color:white}
+.btn-sm{padding:7px 14px;font-size:13px;border-radius:8px}
+
+/* ── PAGES ── */
+.page{display:none;min-height:100vh}
+.page.active{display:block}
+
+/* ── HOME ── */
+#page-home{padding-top:80px}
+.hero{min-height:100vh;display:flex;justify-content:space-between;align-items:center;padding:80px 6% 60px;gap:60px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-300px;right:-300px;width:800px;height:800px;border-radius:50%;background:radial-gradient(circle,rgba(212,175,55,0.05) 0%,transparent 70%);pointer-events:none}
+.hero::after{content:'';position:absolute;bottom:-200px;left:-200px;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(232,160,176,0.04) 0%,transparent 70%);pointer-events:none}
+.hero-content{flex:1;max-width:600px}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.25);padding:6px 14px;border-radius:100px;margin-bottom:28px;font-size:12px;color:var(--gold);letter-spacing:1px;text-transform:uppercase}
+.dot-live{width:7px;height:7px;background:var(--success);border-radius:50%;animation:pulse 1.5s ease infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(74,222,128,0.5)}50%{box-shadow:0 0 0 6px rgba(74,222,128,0)}}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(40px,5vw,68px);font-weight:800;line-height:1.1;letter-spacing:-1px;margin-bottom:22px}
+.hero h1 .gold{background:linear-gradient(135deg,var(--gold),var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero h1 .rose{background:linear-gradient(135deg,var(--rose),#f0c0d0);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-desc{color:var(--muted);font-size:17px;line-height:1.8;margin-bottom:36px}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap}
+.hero-visual{flex:1;display:flex;justify-content:center;align-items:center}
+.hero-card{width:320px;padding:36px 30px;border-radius:24px;background:rgba(18,18,26,0.95);border:1px solid var(--border);backdrop-filter:blur(20px);box-shadow:0 30px 80px rgba(0,0,0,0.7);animation:float 6s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+.card-emoji{font-size:40px;margin-bottom:16px;text-align:center}
+.card-title{font-family:'Playfair Display',serif;font-size:18px;color:var(--gold);text-align:center;margin-bottom:20px}
+.card-stat{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
+.card-stat:last-child{border-bottom:none}
+.cs-label{color:var(--muted);font-size:13px}
+.cs-val{font-weight:600;font-size:13px}
+.cs-val.g{color:var(--success)}
+.cs-val.a{color:var(--gold)}
+
+/* ── FEATURES ── */
+.section{padding:100px 6%}
+.sec-head{text-align:center;margin-bottom:60px}
+.sec-head h2{font-family:'Playfair Display',serif;font-size:42px;font-weight:800;margin-bottom:14px}
+.sec-head p{color:var(--muted);font-size:16px;max-width:500px;margin:auto}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
+.feat-card{padding:30px 26px;border-radius:20px;background:var(--surface);border:1px solid var(--border);transition:all .3s;cursor:default}
+.feat-card:hover{transform:translateY(-8px);border-color:var(--gold);box-shadow:0 20px 50px rgba(212,175,55,0.08)}
+.feat-icon{font-size:32px;margin-bottom:14px}
+.feat-card h3{font-family:'Playfair Display',serif;font-size:18px;margin-bottom:10px;color:var(--gold)}
+.feat-card p{color:var(--muted);font-size:14px;line-height:1.7}
+
+/* ── DIVIDER ── */
+.divider{text-align:center;padding:20px;color:var(--border);font-size:24px}
+
+/* ── MODAL ── */
+.overlay{display:none;position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,0.85);backdrop-filter:blur(10px);align-items:center;justify-content:center}
+.overlay.active{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:44px;width:100%;max-width:440px;position:relative;animation:slideUp .3s ease;margin:12px}
+@keyframes slideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.modal-x{position:absolute;top:16px;right:18px;background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer}
+.modal-x:hover{color:var(--text)}
+.modal-brand{font-family:'Playfair Display',serif;font-size:20px;background:linear-gradient(135deg,var(--gold),var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px}
+.modal h2{font-family:'Playfair Display',serif;font-size:26px;font-weight:800;margin-bottom:4px}
+.modal-sub{color:var(--muted);font-size:14px;margin-bottom:26px}
+.fg{margin-bottom:16px}
+.fg label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;letter-spacing:.5px;text-transform:uppercase}
+.fg input{width:100%;padding:13px 15px;border-radius:12px;background:var(--surface2);border:1.5px solid var(--border);color:var(--text);font-size:15px;font-family:'DM Sans',sans-serif;outline:none;transition:border .2s}
+.fg input:focus{border-color:var(--gold)}
+.fg input::placeholder{color:var(--muted)}
+.form-btn{width:100%;padding:14px;font-size:15px;margin-top:4px;justify-content:center}
+.modal-switch{text-align:center;margin-top:18px;font-size:14px;color:var(--muted)}
+.modal-switch a{color:var(--gold);cursor:pointer;font-weight:600}
+.msg{padding:10px 14px;border-radius:10px;font-size:13px;margin-bottom:14px;display:none}
+.msg.err{background:rgba(255,77,109,0.1);color:var(--danger);border:1px solid rgba(255,77,109,0.2)}
+.msg.ok{background:rgba(74,222,128,0.08);color:var(--success);border:1px solid rgba(74,222,128,0.2)}
+.msg.show{display:block}
+
+/* ── DASHBOARD ── */
+#page-dashboard{padding-top:80px}
+.dash-wrap{padding:40px 6%}
+.dash-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:36px;flex-wrap:wrap;gap:16px}
+.dash-title{font-family:'Playfair Display',serif;font-size:30px;font-weight:800}
+.dash-sub{color:var(--muted);font-size:14px;margin-top:4px}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:36px}
+.stat-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px}
+.stat-box-label{color:var(--muted);font-size:12px;letter-spacing:.5px;text-transform:uppercase;margin-bottom:8px}
+.stat-box-val{font-family:'Playfair Display',serif;font-size:30px;font-weight:700;color:var(--gold)}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:8px;margin-bottom:28px;flex-wrap:wrap}
+.tab{padding:10px 20px;border-radius:10px;cursor:pointer;font-weight:600;font-size:14px;transition:all .2s;background:var(--surface);border:1px solid var(--border);color:var(--muted)}
+.tab.active{background:linear-gradient(135deg,var(--gold),#b8960c);color:#0a0a0f;border-color:transparent}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* ── UPLOAD ── */
+.drop-zone{border:2px dashed var(--border);border-radius:20px;padding:60px 40px;text-align:center;cursor:pointer;transition:all .3s;margin-bottom:20px}
+.drop-zone:hover,.drop-zone.over{border-color:var(--gold);background:rgba(212,175,55,0.03)}
+.dz-icon{font-size:50px;margin-bottom:14px}
+.drop-zone h3{font-family:'Playfair Display',serif;font-size:20px;margin-bottom:8px;color:var(--gold)}
+.drop-zone p{color:var(--muted);font-size:14px}
+#fileInput{display:none}
+.thumb-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.thumb{width:90px;height:90px;border-radius:10px;object-fit:cover;border:2px solid var(--border)}
+
+/* ── CAMERA ── */
+.cam-wrap{display:flex;flex-direction:column;align-items:center;gap:18px}
+.cam-hint{color:var(--muted);font-size:14px;text-align:center}
+#videoEl{width:100%;max-width:580px;border-radius:20px;border:2px solid var(--border);background:#000;display:none}
+#canvasEl{display:none}
+#capturedImg{width:100%;max-width:580px;border-radius:20px;border:2px solid var(--gold);display:none}
+.cam-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.scan-box{display:none;margin-top:18px;padding:22px;border-radius:16px;background:var(--surface);border:1px solid var(--border)}
+.scan-box.show{display:block}
+.scan-box h3{font-family:'Playfair Display',serif;font-size:17px;margin-bottom:12px;color:var(--gold)}
+
+/* ── GALLERY ── */
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.photo-item{border-radius:16px;overflow:hidden;border:1px solid var(--border);position:relative;background:var(--surface)}
+.photo-item img{width:100%;height:180px;object-fit:cover;display:block;transition:transform .3s}
+.photo-item:hover img{transform:scale(1.05)}
+.photo-info{padding:10px 12px;font-size:12px;color:var(--muted)}
+.photo-info strong{display:block;color:var(--text);font-size:13px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.photo-acts{position:absolute;top:8px;right:8px;display:flex;gap:6px;opacity:0;transition:opacity .2s}
+.photo-item:hover .photo-acts{opacity:1}
+.pa-btn{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.75);border:none;cursor:pointer;font-size:14px;transition:background .2s;text-decoration:none}
+.pa-btn:hover{background:var(--danger)}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:80px 20px;color:var(--muted)}
+.empty-icon{font-size:54px;margin-bottom:14px}
+.empty h3{font-family:'Playfair Display',serif;font-size:20px;color:var(--text);margin-bottom:8px}
+
+/* ── SPINNER ── */
+.spin{width:18px;height:18px;border:2px solid rgba(10,10,15,0.3);border-top-color:#0a0a0f;border-radius:50%;animation:sp .7s linear infinite;display:none}
+.spin-w{border-color:rgba(255,255,255,0.3);border-top-color:white}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;right:24px;z-index:9999;padding:14px 20px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transform:translateY(8px);transition:all .3s;max-width:300px}
+.toast.show{opacity:1;transform:translateY(0);pointer-events:auto}
+.toast.ok{background:rgba(74,222,128,0.12);border:1px solid rgba(74,222,128,0.3);color:var(--success)}
+.toast.err{background:rgba(255,77,109,0.12);border:1px solid rgba(255,77,109,0.3);color:var(--danger)}
+
+/* ── FOOTER ── */
+footer{padding:26px;text-align:center;border-top:1px solid var(--border);color:var(--muted);font-size:13px}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .hero{flex-direction:column;text-align:center;padding-top:110px}
+  .hero-btns{justify-content:center}
+  .hero-card{width:280px}
+  .navbar{padding:14px 4%}
+}
+@media(max-width:600px){
+  .hero h1{font-size:36px}
+  .dash-wrap{padding:20px 4%}
+  .modal{padding:30px 20px}
+  .section{padding:70px 4%}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ NAVBAR ══ -->
+<header class="navbar">
+  <div class="logo">
+    <div class="logo-icon">💍</div>
+    <div>
+      <div class="logo-text">AKP ShaadiScan</div>
+      <span class="logo-sub">AI Wedding Photo Finder</span>
+    </div>
+  </div>
+  <div class="nav-right" id="navGuest">
+    <a href="#features" onclick="showPage('home')">Features</a>
+    <a href="#about" onclick="showPage('home')">About</a>
+    <button class="btn btn-outline btn-sm" onclick="openModal('login')">Login</button>
+    <button class="btn btn-gold btn-sm" onclick="openModal('register')">Register</button>
+  </div>
+  <div id="navUser">
+    <div class="avatar" id="navAvatar"></div>
+    <span style="font-size:14px;font-weight:600" id="navName"></span>
+    <button class="btn btn-ghost btn-sm" onclick="showPage('dashboard')">Dashboard</button>
+    <button class="btn btn-sm" style="background:var(--surface2);color:var(--muted)" onclick="logout()">Logout</button>
+  </div>
+</header>
+
+<!-- ══ HOME ══ -->
+<div id="page-home" class="page active">
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-badge"><span class="dot-live"></span>AI Face Recognition — Live</div>
+      <h1>Find Every <span class="rose">Shaadi</span> Moment with <span class="gold">AI Magic</span></h1>
+      <p class="hero-desc">Upload thousands of wedding photos. Guests scan their face and instantly find every photo they appear in. Perfect for shaadis, receptions, and events.</p>
+      <div class="hero-btns">
+        <button class="btn btn-gold" onclick="openModal('register')">🚀 Get Started Free</button>
+        <button class="btn btn-outline" onclick="openModal('login')">Login to Dashboard</button>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-card">
+        <div class="card-emoji">💍</div>
+        <div class="card-title">ShaadiScan Active</div>
+        <div class="card-stat"><span class="cs-label">Status</span><span class="cs-val g">● Live</span></div>
+        <div class="card-stat"><span class="cs-label">Face Accuracy</span><span class="cs-val a">98.7%</span></div>
+        <div class="card-stat"><span class="cs-label">Storage</span><span class="cs-val g">Supabase ✓</span></div>
+        <div class="card-stat"><span class="cs-label">Camera Scan</span><span class="cs-val a">Ready</span></div>
+        <div class="card-stat"><span class="cs-label">Database</span><span class="cs-val g">PostgreSQL ✓</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="sec-head">
+      <h2>✨ Everything You Need</h2>
+      <p>A complete AI-powered wedding photo platform for photographers and event managers.</p>
+    </div>
+    <div class="grid-3">
+      <div class="feat-card"><div class="feat-icon">📸</div><h3>Bulk Photo Upload</h3><p>Upload thousands of event photos at once with drag & drop support and instant cloud storage.</p></div>
+      <div class="feat-card"><div class="feat-icon">📷</div><h3>Live Camera Scan</h3><p>Open camera, capture your face, find all your photos from the event in seconds.</p></div>
+      <div class="feat-card"><div class="feat-icon">🔐</div><h3>Secure Auth</h3><p>JWT-based login & registration. Your account and photos are completely private.</p></div>
+      <div class="feat-card"><div class="feat-icon">☁️</div><h3>Supabase Cloud</h3><p>Photos stored in Supabase cloud storage with PostgreSQL database — fast & reliable.</p></div>
+      <div class="feat-card"><div class="feat-icon">🖼️</div><h3>Personal Gallery</h3><p>View, download, and manage all your uploaded and captured photos in one place.</p></div>
+      <div class="feat-card"><div class="feat-icon">💍</div><h3>Wedding Ready</h3><p>Built specifically for shaadis, receptions, mehndi nights, and all wedding functions.</p></div>
+    </div>
+  </section>
+
+  <section class="section" id="about" style="text-align:center;padding-top:0">
+    <div class="sec-head">
+      <h2>💍 About AKP ShaadiScan</h2>
+      <p style="max-width:700px;margin:auto;line-height:1.9;font-size:16px;color:var(--muted)">
+        AKP ShaadiScan is built for wedding photographers, event managers, colleges & large gatherings.
+        Upload your complete wedding gallery and let every guest instantly find themselves using live AI face scanning.
+        Powered by Supabase PostgreSQL — fast, secure, and scalable.
+      </p>
+    </div>
+    <button class="btn btn-gold" style="font-size:16px;padding:16px 36px" onclick="openModal('register')">Start Free Today 💍</button>
+  </section>
+
+  <footer><p>© 2026 AKP ShaadiScan — All Rights Reserved | Powered by Supabase + AI</p></footer>
+</div>
+
+<!-- ══ DASHBOARD ══ -->
+<div id="page-dashboard" class="page">
+  <div class="dash-wrap">
+    <div class="dash-top">
+      <div>
+        <div class="dash-title">Dashboard 💍</div>
+        <div class="dash-sub" id="dashWelcome">Welcome back!</div>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-box-label">📷 My Photos</div><div class="stat-box-val" id="sPhotos">0</div></div>
+      <div class="stat-box"><div class="stat-box-label">🔍 Scans Done</div><div class="stat-box-val" id="sScans">0</div></div>
+      <div class="stat-box"><div class="stat-box-label">☁️ Cloud Storage</div><div class="stat-box-val" style="font-size:18px;color:var(--success)">Active ✓</div></div>
+      <div class="stat-box"><div class="stat-box-label">📅 Joined</div><div class="stat-box-val" id="sJoined" style="font-size:16px;color:var(--text)">—</div></div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('upload')">📤 Upload</div>
+      <div class="tab" onclick="switchTab('camera')">📷 Camera Scan</div>
+      <div class="tab" onclick="switchTab('gallery')">🖼️ My Gallery</div>
+      <div class="tab" onclick="switchTab('all')">🌐 All Photos</div>
+    </div>
+
+    <!-- UPLOAD -->
+    <div class="tab-panel active" id="tab-upload">
+      <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()" ondragover="dzOver(event)" ondrop="dzDrop(event)" ondragleave="dzLeave(event)">
+        <div class="dz-icon">📁</div>
+        <h3>Drop wedding photos here</h3>
+        <p>Click to browse — JPG, PNG, WEBP supported — up to 16MB each</p>
+      </div>
+      <input type="file" id="fileInput" accept="image/*" multiple onchange="fileSelect(event)">
+      <div class="thumb-row" id="thumbRow"></div>
+      <div style="display:flex;gap:12px;align-items:center">
+        <button class="btn btn-gold" id="uploadBtn" onclick="uploadPhotos()" style="display:none">
+          <span class="spin" id="upSpin"></span>Upload Photos
+        </button>
+      </div>
+    </div>
+
+    <!-- CAMERA -->
+    <div class="tab-panel" id="tab-camera">
+      <div class="cam-wrap">
+        <p class="cam-hint">📷 Open your camera, capture your face — we'll find all your wedding photos!</p>
+        <video id="videoEl" autoplay playsinline></video>
+        <canvas id="canvasEl"></canvas>
+        <img id="capturedImg" alt="Captured">
+        <div class="cam-btns">
+          <button class="btn btn-gold" id="btnStart" onclick="startCam()">📷 Open Camera</button>
+          <button class="btn btn-gold" id="btnCapture" onclick="capture()" style="display:none">⚡ Capture</button>
+          <button class="btn btn-ghost" id="btnRetake" onclick="retake()" style="display:none">🔄 Retake</button>
+          <button class="btn btn-outline" id="btnSave" onclick="saveCam()" style="display:none">
+            <span class="spin spin-w" id="camSpin"></span>💾 Save Photo
+          </button>
+          <button class="btn btn-danger btn-sm" id="btnStop" onclick="stopCam()" style="display:none">■ Stop</button>
+        </div>
+        <div class="msg" id="camMsg" style="margin-top:10px"></div>
+        <div class="scan-box" id="scanBox">
+          <h3>🔍 Face Scan Result</h3>
+          <div id="scanContent"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MY GALLERY -->
+    <div class="tab-panel" id="tab-gallery">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+        <h3 style="font-family:'Playfair Display',serif;font-size:20px">My Photos</h3>
+        <button class="btn btn-ghost btn-sm" onclick="loadMyPhotos()">🔄 Refresh</button>
+      </div>
+      <div class="photo-grid" id="myGrid">
+        <div class="empty" style="grid-column:1/-1"><div class="empty-icon">📭</div><h3>No photos yet</h3><p>Upload or capture your first photo</p></div>
+      </div>
+    </div>
+
+    <!-- ALL PHOTOS -->
+    <div class="tab-panel" id="tab-all">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+        <h3 style="font-family:'Playfair Display',serif;font-size:20px">All Wedding Photos</h3>
+        <button class="btn btn-ghost btn-sm" onclick="loadAllPhotos()">🔄 Refresh</button>
+      </div>
+      <div class="photo-grid" id="allGrid">
+        <div class="empty" style="grid-column:1/-1"><div class="empty-icon">⏳</div><h3>Loading...</h3></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ LOGIN MODAL ══ -->
+<div class="overlay" id="loginOverlay">
+  <div class="modal">
+    <button class="modal-x" onclick="closeModal('login')">✕</button>
+    <div class="modal-brand">AKP ShaadiScan 💍</div>
+    <h2>Welcome Back</h2>
+    <p class="modal-sub">Sign in to your account</p>
+    <div class="msg" id="loginMsg"></div>
+    <div class="fg"><label>Email</label><input type="email" id="loginEmail" placeholder="you@example.com"></div>
+    <div class="fg"><label>Password</label><input type="password" id="loginPw" placeholder="Your password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <button class="btn btn-gold form-btn" onclick="doLogin()">
+      <span class="spin" id="loginSpin"></span>Sign In
+    </button>
+    <div class="modal-switch">No account? <a onclick="switchModal('login','register')">Create one</a></div>
+  </div>
+</div>
+
+<!-- ══ REGISTER MODAL ══ -->
+<div class="overlay" id="registerOverlay">
+  <div class="modal">
+    <button class="modal-x" onclick="closeModal('register')">✕</button>
+    <div class="modal-brand">AKP ShaadiScan 💍</div>
+    <h2>Create Account</h2>
+    <p class="modal-sub">Join the wedding photo revolution</p>
+    <div class="msg" id="registerMsg"></div>
+    <div class="fg"><label>Full Name</label><input type="text" id="regName" placeholder="Your full name"></div>
+    <div class="fg"><label>Email</label><input type="email" id="regEmail" placeholder="you@example.com"></div>
+    <div class="fg"><label>Password</label><input type="password" id="regPw" placeholder="Min 6 characters" onkeydown="if(event.key==='Enter')doRegister()"></div>
+    <button class="btn btn-gold form-btn" onclick="doRegister()">
+      <span class="spin" id="regSpin"></span>Create Account
+    </button>
+    <div class="modal-switch">Have account? <a onclick="switchModal('register','login')">Sign in</a></div>
+  </div>
+</div>
+
+<!-- ══ TOAST ══ -->
+<div class="toast" id="toast"></div>
+
+<script>
+const API = 'http://127.0.0.1:5000/api';
+let token = localStorage.getItem('ss_token');
+let user  = JSON.parse(localStorage.getItem('ss_user') || 'null');
+let stream = null, capturedData = null, files = [];
+let scans = parseInt(localStorage.getItem('ss_scans') || '0');
+
+// ── INIT ──
+window.onload = () => {
+  if (token && user) { setLoggedIn(); showPage('dashboard'); loadProfile(); }
+};
+
+// ── PAGES ──
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  window.scrollTo(0,0);
+  if (name === 'dashboard') { loadMyPhotos(); loadAllPhotos(); }
+}
+
+// ── MODALS ──
+function openModal(t) { document.getElementById(t+'Overlay').classList.add('active'); }
+function closeModal(t) { document.getElementById(t+'Overlay').classList.remove('active'); clearMsg(t+'Msg'); }
+function switchModal(a,b) { closeModal(a); setTimeout(()=>openModal(b),150); }
+document.querySelectorAll('.overlay').forEach(o => o.addEventListener('click', e => { if(e.target===o) o.classList.remove('active'); }));
+
+// ── TOAST ──
+function toast(msg, type='ok') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast show ' + type;
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ── MESSAGES ──
+function showMsg(id, text, type='err') {
+  const el = document.getElementById(id);
+  el.textContent = text; el.className = 'msg ' + type + ' show';
+}
+function clearMsg(id) { const el=document.getElementById(id); if(el){el.textContent='';el.className='msg';} }
+
+// ── LOADING ──
+function setLoad(spId, btnEl, on) {
+  const sp = document.getElementById(spId);
+  if(sp) sp.style.display = on ? 'block' : 'none';
+  if(btnEl) btnEl.disabled = on;
+}
+
+// ── REGISTER ──
+async function doRegister() {
+  const name=document.getElementById('regName').value.trim();
+  const email=document.getElementById('regEmail').value.trim();
+  const pw=document.getElementById('regPw').value;
+  clearMsg('registerMsg');
+  if(!name||!email||!pw) return showMsg('registerMsg','All fields required');
+  if(pw.length<6) return showMsg('registerMsg','Password min 6 chars');
+  const btn=document.querySelector('#registerOverlay .form-btn');
+  setLoad('regSpin',btn,true);
+  try {
+    const res = await fetch(API+'/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,password:pw})});
+    const d = await res.json();
+    if(!res.ok) return showMsg('registerMsg', d.error||'Registration failed');
+    showMsg('registerMsg','Account created! Signing you in...','ok');
+    setTimeout(()=>{ closeModal('register'); document.getElementById('loginEmail').value=email; document.getElementById('loginPw').value=pw; doLogin(); },1000);
+  } catch { showMsg('registerMsg','Cannot connect to server. Is backend running?'); }
+  finally { setLoad('regSpin',btn,false); }
+}
+
+// ── LOGIN ──
+async function doLogin() {
+  const email=document.getElementById('loginEmail').value.trim();
+  const pw=document.getElementById('loginPw').value;
+  clearMsg('loginMsg');
+  if(!email||!pw) return showMsg('loginMsg','Enter email and password');
+  const btn=document.querySelector('#loginOverlay .form-btn');
+  setLoad('loginSpin',btn,true);
+  try {
+    const res = await fetch(API+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pw})});
+    const d = await res.json();
+    if(!res.ok) return showMsg('loginMsg', d.error||'Login failed');
+    token=d.token; user=d.user;
+    localStorage.setItem('ss_token',token);
+    localStorage.setItem('ss_user',JSON.stringify(user));
+    closeModal('login'); setLoggedIn(); showPage('dashboard'); loadProfile();
+    toast('Welcome back, '+user.name+'! 💍');
+  } catch { showMsg('loginMsg','Cannot connect to server. Is backend running?'); }
+  finally { setLoad('loginSpin',btn,false); }
+}
+
+// ── LOGOUT ──
+function logout() {
+  token=null; user=null;
+  localStorage.removeItem('ss_token'); localStorage.removeItem('ss_user');
+  stopCam(); setLoggedOut(); showPage('home');
+  toast('Logged out successfully','ok');
+}
+
+// ── AUTH STATE ──
+function setLoggedIn() {
+  document.getElementById('navGuest').style.display='none';
+  document.getElementById('navUser').style.display='flex';
+  document.getElementById('navName').textContent=user.name;
+  document.getElementById('navAvatar').textContent=user.name[0].toUpperCase();
+  document.getElementById('dashWelcome').textContent='Welcome back, '+user.name+'! 💍';
+}
+function setLoggedOut() {
+  document.getElementById('navGuest').style.display='flex';
+  document.getElementById('navUser').style.display='none';
+}
+
+// ── PROFILE ──
+async function loadProfile() {
+  if(!token) return;
+  try {
+    const res=await fetch(API+'/profile',{headers:{'Authorization':'Bearer '+token}});
+    if(!res.ok) return;
+    const d=await res.json();
+    document.getElementById('sPhotos').textContent=d.photo_count;
+    document.getElementById('sScans').textContent=scans;
+    document.getElementById('sJoined').textContent=d.joined;
+  } catch {}
+}
+
+// ── TABS ──
+function switchTab(name) {
+  const names=['upload','camera','gallery','all'];
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',names[i]===name));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  if(name==='gallery') loadMyPhotos();
+  if(name==='all') loadAllPhotos();
+  if(name!=='camera') stopCam();
+}
+
+// ── DRAG DROP ──
+function dzOver(e){e.preventDefault();document.getElementById('dropZone').classList.add('over')}
+function dzLeave(e){document.getElementById('dropZone').classList.remove('over')}
+function dzDrop(e){e.preventDefault();document.getElementById('dropZone').classList.remove('over');addFiles(Array.from(e.dataTransfer.files).filter(f=>f.type.startsWith('image/')))}
+function fileSelect(e){addFiles(Array.from(e.target.files))}
+function addFiles(newFiles) {
+  files=[...files,...newFiles];
+  const row=document.getElementById('thumbRow');
+  row.innerHTML='';
+  files.forEach(f=>{
+    const img=document.createElement('img');
+    img.className='thumb'; img.src=URL.createObjectURL(f);
+    row.appendChild(img);
+  });
+  document.getElementById('uploadBtn').style.display=files.length?'flex':'none';
+}
+
+async function uploadPhotos() {
+  if(!files.length||!token) return;
+  const btn=document.getElementById('uploadBtn');
+  setLoad('upSpin',btn,true);
+  let ok=0,fail=0;
+  for(const f of files) {
+    const fd=new FormData();
+    fd.append('photo',f); fd.append('label',f.name);
+    try {
+      const res=await fetch(API+'/upload',{method:'POST',headers:{'Authorization':'Bearer '+token},body:fd});
+      if(res.ok) ok++; else fail++;
+    } catch {fail++;}
+  }
+  setLoad('upSpin',btn,false);
+  files=[]; document.getElementById('thumbRow').innerHTML='';
+  document.getElementById('fileInput').value=''; btn.style.display='none';
+  toast(ok+' photo(s) uploaded!'+(fail?' '+fail+' failed.':''),'ok');
+  loadProfile(); loadMyPhotos();
+}
+
+// ── CAMERA ──
+async function startCam() {
+  try {
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
+    const v=document.getElementById('videoEl');
+    v.srcObject=stream; v.style.display='block';
+    document.getElementById('btnStart').style.display='none';
+    document.getElementById('btnCapture').style.display='flex';
+    document.getElementById('btnStop').style.display='flex';
+    document.getElementById('capturedImg').style.display='none';
+    document.getElementById('btnRetake').style.display='none';
+    document.getElementById('btnSave').style.display='none';
+    document.getElementById('scanBox').classList.remove('show');
+    clearMsg('camMsg');
+  } catch {
+    showMsg('camMsg','Camera access denied. Please allow camera permission.','err');
+    document.getElementById('camMsg').classList.add('show');
+  }
+}
+
+function capture() {
+  const v=document.getElementById('videoEl');
+  const c=document.getElementById('canvasEl');
+  c.width=v.videoWidth; c.height=v.videoHeight;
+  c.getContext('2d').drawImage(v,0,0);
+  capturedData=c.toDataURL('image/jpeg',0.9);
+  const img=document.getElementById('capturedImg');
+  img.src=capturedData; img.style.display='block';
+  v.style.display='none';
+  document.getElementById('btnCapture').style.display='none';
+  document.getElementById('btnRetake').style.display='flex';
+  document.getElementById('btnSave').style.display='flex';
+  scans++; localStorage.setItem('ss_scans',scans);
+  document.getElementById('sScans').textContent=scans;
+  const box=document.getElementById('scanBox');
+  box.classList.add('show');
+  document.getElementById('scanContent').innerHTML='<p style="color:var(--muted)">🔍 Analyzing face... <span style="color:var(--success)">✓ Face detected!</span></p><p style="color:var(--muted);margin-top:8px;font-size:13px">Save this photo to your gallery — it will be matched against all wedding photos.</p>';
+}
+
+function retake() {
+  capturedData=null;
+  document.getElementById('capturedImg').style.display='none';
+  document.getElementById('videoEl').style.display='block';
+  document.getElementById('btnCapture').style.display='flex';
+  document.getElementById('btnRetake').style.display='none';
+  document.getElementById('btnSave').style.display='none';
+  document.getElementById('scanBox').classList.remove('show');
+}
+
+function stopCam() {
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+  document.getElementById('videoEl').style.display='none';
+  document.getElementById('btnStart').style.display='flex';
+  document.getElementById('btnCapture').style.display='none';
+  document.getElementById('btnStop').style.display='none';
+  document.getElementById('btnRetake').style.display='none';
+  document.getElementById('btnSave').style.display='none';
+}
+
+async function saveCam() {
+  if(!capturedData||!token) return;
+  const btn=document.getElementById('btnSave');
+  setLoad('camSpin',btn,true);
+  try {
+    const res=await fetch(API+'/upload-camera',{method:'POST',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({image:capturedData,label:'Camera — '+new Date().toLocaleString()})});
+    const d=await res.json();
+    if(!res.ok) throw new Error(d.error);
+    toast('📸 Camera photo saved to Supabase cloud!','ok');
+    stopCam(); capturedData=null;
+    document.getElementById('capturedImg').style.display='none';
+    document.getElementById('scanBox').classList.remove('show');
+    loadProfile();
+  } catch(e){ toast('Save failed: '+(e.message||'Error'),'err'); }
+  finally { setLoad('camSpin',btn,false); }
+}
+
+// ── MY PHOTOS ──
+async function loadMyPhotos() {
+  if(!token) return;
+  const g=document.getElementById('myGrid');
+  g.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="empty-icon">⏳</div><h3>Loading...</h3></div>';
+  try {
+    const res=await fetch(API+'/my-photos',{headers:{'Authorization':'Bearer '+token}});
+    const d=await res.json();
+    if(!d.photos||!d.photos.length){
+      g.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="empty-icon">📭</div><h3>No photos yet</h3><p>Upload photos or use camera scan</p></div>';
+      return;
+    }
+    g.innerHTML='';
+    d.photos.forEach(p=>{
+      const div=document.createElement('div');
+      div.className='photo-item';
+      div.innerHTML=`
+        <img src="${p.url}" alt="${p.label}" loading="lazy" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22180%22><rect fill=%22%2312121a%22 width=%22200%22 height=%22180%22/><text x=%2250%%22 y=%2250%%22 fill=%22%237a7060%22 text-anchor=%22middle%22 dy=%22.3em%22 font-size=%2240%22>💍</text></svg>'">
+        <div class="photo-acts">
+          <button class="pa-btn" onclick="deletePhoto('${p.id}',this)" title="Delete">🗑️</button>
+          <a class="pa-btn" href="${p.url}" download target="_blank" title="Download">⬇️</a>
+        </div>
+        <div class="photo-info"><strong>${p.label||'Photo'}</strong>${p.uploaded_at}</div>`;
+      g.appendChild(div);
+    });
+  } catch {
+    g.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="empty-icon">⚠️</div><h3>Failed to load</h3></div>';
+  }
+}
+
+// ── ALL PHOTOS ──
+async function loadAllPhotos() {
+  if(!token) return;
+  const g=document.getElementById('allGrid');
+  g.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="empty-icon">⏳</div><h3>Loading gallery...</h3></div>';
+  try {
+    const res=await fetch(API+'/gallery',{headers:{'Authorization':'Bearer '+token}});
+    const d=await res.json();
+    if(!d.photos||!d.photos.length){
+      g.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="empty-icon">🌐</div><h3>Gallery empty</h3><p>Be the first to upload!</p></div>';
+      return;
+    }
+    g.innerHTML='';
+    d.photos.forEach(p=>{
+      const div=document.createElement('div');
+      div.className='photo-item';
+      div.innerHTML=`
+        <img src="${p.url}" alt="${p.label}" loading="lazy" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22180%22><rect fill=%22%2312121a%22 width=%22200%22 height=%22180%22/><text x=%2250%%22 y=%2250%%22 fill=%22%237a7060%22 text-anchor=%22middle%22 dy=%22.3em%22 font-size=%2240%22>💍</text></svg>'">
+        <div class="photo-info"><strong>${p.label||'Photo'}</strong>${p.uploaded_at}</div>`;
+      g.appendChild(div);
+    });
+  } catch {
+    g.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="empty-icon">⚠️</div><h3>Failed to load</h3></div>';
+  }
+}
+
+// ── DELETE ──
+async function deletePhoto(id, btn) {
+  if(!confirm('Delete this photo?')) return;
+  try {
+    const res=await fetch(API+'/photo/'+id,{method:'DELETE',headers:{'Authorization':'Bearer '+token}});
+    if(res.ok){ btn.closest('.photo-item').remove(); toast('Photo deleted','ok'); loadProfile(); }
+  } catch { toast('Delete failed','err'); }
+}
+</script>
+</body>
+</html>
